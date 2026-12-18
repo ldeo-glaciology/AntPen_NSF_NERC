@@ -78,7 +78,7 @@ def coreg_hillshade(dem_name_1,
     dem_2 = pdt.load.from_fpath(dem_2_fpath, bounds=bounds, pad=True, bitmask_fpath=bitmask_2_fpath, chunks=True).rename('dem_2_not_coreg')
 
     dem_1.attrs['description'] = 'DEM 1'
-    dem_2.attrs['description'] = 'DEM 2 not coregistered'
+    dem_2.attrs['description'] = 'DEM 2'
     dem_1.attrs['date'] = date_1
     dem_2.attrs['date'] = date_2
     dem_1.attrs['dem_name'] = dem_name_1

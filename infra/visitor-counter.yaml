@@ -1,0 +1,135 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Visitor counter for the FRAM Flask data site (https://dbf73v5lztbti.cloudfront.net/fram-flask/).
+  A Lambda function URL that the page calls once per load. Each browser sends a random ID it keeps in
+  localStorage; the first time an ID is seen the visitor count goes up, and every call adds a page view.
+  Only the random IDs and the two counts are stored: no IP addresses or other personal data.
+  Deploy:  aws cloudformation deploy --template-file infra/visitor-counter.yaml --stack-name antpen-visitor-counter
+             --capabilities CAPABILITY_IAM --region eu-west-2 --profile jkingslake
+  Remove:  aws cloudformation delete-stack --stack-name antpen-visitor-counter --region eu-west-2 --profile jkingslake
+           (the table is retained; delete it separately if you want the counts gone)
+
+Parameters:
+  AllowedOrigins:
+    Type: CommaDelimitedList
+    Default: "https://dbf73v5lztbti.cloudfront.net,http://localhost:8765"
+    Description: Web origins allowed to call the counter (browser CORS).
+
+Resources:
+  CountsTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: antpen-visitor-counter
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+
+  CounterRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: counts-table
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [dynamodb:PutItem, dynamodb:UpdateItem]
+                Resource: !GetAtt CountsTable.Arn
+
+  CounterFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      Description: Counts visitors and page views for the FRAM Flask data site
+      Runtime: python3.12
+      Handler: index.handler
+      Timeout: 5
+      MemorySize: 128
+      Role: !GetAtt CounterRole.Arn
+      Environment:
+        Variables:
+          TABLE: !Ref CountsTable
+      Code:
+        ZipFile: |
+          import base64
+          import json
+          import os
+          import re
+
+          import boto3
+          from botocore.exceptions import ClientError
+
+          table = boto3.resource("dynamodb").Table(os.environ["TABLE"])
+          SITES = {"fram-flask", "test"}  # "test" keeps local previews out of the real count
+          VISITOR_ID = re.compile(r"[A-Za-z0-9-]{8,64}")
+
+
+          def handler(event, context):
+              raw = event.get("body") or "{}"
+              if event.get("isBase64Encoded"):
+                  raw = base64.b64decode(raw).decode("utf-8", "ignore")
+              try:
+                  body = json.loads(raw)
+              except ValueError:
+                  body = {}
+              site = body.get("site") if body.get("site") in SITES else "fram-flask"
+              visitor = str(body.get("id", ""))
+              new = False
+              if VISITOR_ID.fullmatch(visitor):
+                  try:
+                      table.put_item(Item={"pk": f"{site}#visitor#{visitor}"},
+                                     ConditionExpression="attribute_not_exists(pk)")
+                      new = True
+                  except ClientError as err:
+                      if err.response["Error"]["Code"] != "ConditionalCheckFailedException":
+                          raise
+              update = "ADD #views :one, #visitors :new"
+              result = table.update_item(
+                  Key={"pk": f"{site}#count"}, UpdateExpression=update,
+                  ExpressionAttributeNames={"#views": "views", "#visitors": "visitors"},
+                  ExpressionAttributeValues={":one": 1, ":new": 1 if new else 0},
+                  ReturnValues="ALL_NEW",
+              )["Attributes"]
+              return {
+                  "statusCode": 200,
+                  "headers": {"content-type": "application/json", "cache-control": "no-store"},
+                  "body": json.dumps({"visitors": int(result.get("visitors", 0)),
+                                      "views": int(result.get("views", 0)), "new": new}),
+              }
+
+  CounterUrl:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !Ref CounterFunction
+      AuthType: NONE
+      Cors:
+        AllowOrigins: !Ref AllowedOrigins
+        AllowMethods: [POST]
+        AllowHeaders: [content-type]
+        MaxAge: 86400
+
+  CounterUrlPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref CounterFunction
+      Action: lambda:InvokeFunctionUrl
+      Principal: "*"
+      FunctionUrlAuthType: NONE
+
+Outputs:
+  CounterUrl:
+    Description: 'POST {"id": <random visitor id>, "site": "fram-flask"} here; returns visitors and views'
+    Value: !GetAtt CounterUrl.FunctionUrl

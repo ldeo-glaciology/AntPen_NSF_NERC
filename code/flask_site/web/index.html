@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flask Glacier data</title>
+<meta name="description" content="Weather station, camera, satellite imagery and elevation data from Flask Glacier, Antarctic Peninsula, collected by the FRAM project.">
+<link rel="icon" href="assets/fram_logo.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@10.2.1/ol.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uplot@1.6.31/dist/uPlot.min.css">
+<link rel="stylesheet" href="css/site.css">
+<script src="https://cdn.jsdelivr.net/npm/ol@10.2.1/dist/ol.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/proj4@2.12.1/dist/proj4.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/uplot@1.6.31/dist/uPlot.iife.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#">
+    <img src="assets/fram_logo.png" alt="" width="40" height="40">
+    <span><strong>Flask Glacier</strong><small>FRAM field data · Antarctic Peninsula</small></span>
+  </a>
+  <div class="top-time">
+    <span class="eyebrow">Selected time (UTC)</span>
+    <span id="selected-time" class="time-value">—</span>
+  </div>
+  <div class="top-actions">
+    <button id="share" class="btn" type="button" title="Copy a link to exactly this view">Copy link to this view</button>
+    <button id="theme" class="btn icon" type="button" title="Switch light / dark" aria-label="Switch light or dark theme">◐</button>
+  </div>
+</header>
+
+<section class="overview" aria-label="Data availability and time controls">
+  <div class="overview-head">
+    <h2>What data exists when</h2>
+    <div class="seg" id="span" role="group" aria-label="Timeline span">
+      <button type="button" data-span="project" class="on">Project years</button>
+      <button type="button" data-span="all">Since 1973</button>
+    </div>
+    <div class="seg" role="group" aria-label="Zoom the timeline">
+      <button type="button" id="tl-zoom-out" title="Zoom out (or scroll over the timeline)">−</button>
+      <button type="button" id="tl-zoom-in" title="Zoom in around the selected time (or scroll / pinch over the timeline)">+</button>
+    </div>
+    <div class="playbar" role="group" aria-label="Step through time">
+      <button id="step-back" class="btn" type="button" title="Back one step (←)">‹ Back one</button>
+      <button id="play" class="btn primary" type="button" title="Play forward (space)">▶ Play</button>
+      <button id="step-fwd" class="btn" type="button" title="Forward one step (→)">Forward one ›</button>
+      <label class="inline">Step
+        <select id="step-size">
+          <option value="photo">Camera photo</option>
+          <option value="day">1 day</option>
+          <option value="week">1 week</option>
+          <option value="month">1 month</option>
+        </select>
+      </label>
+      <label class="inline">Speed
+        <select id="play-speed">
+          <option value="1">1 / s</option>
+          <option value="2">2 / s</option>
+          <option value="5" selected>5 / s</option>
+          <option value="10">10 / s</option>
+        </select>
+      </label>
+    </div>
+  </div>
+  <div id="timeline" class="timeline"></div>
+</section>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="all" aria-selected="true">All panels</button>
+  <button role="tab" data-tab="timeseries">Time series</button>
+  <button role="tab" data-tab="camera">Cameras</button>
+  <button role="tab" data-tab="satellite">Satellite data</button>
+  <button role="tab" data-tab="about">About &amp; downloads</button>
+</nav>
+
+<main>
+  <!-- Time series: the weather station and GNSS charts on one time axis -->
+  <section class="panel" id="panel-timeseries" role="tabpanel" hidden>
+    <header class="dash-head"><h2>Time series</h2><span class="dash-sub">Flask 1 weather station, GNSS, RACMO2 and ERA5</span><button class="btn small" id="ts-back-dash" type="button" disabled>↶ Previous zoom</button><button class="btn small" type="button" data-open="timeseries">Full view ⤢</button></header>
+    <div class="panel-bar">
+      <div class="seg" id="ts-range" role="group" aria-label="Time range"></div>
+      <label class="check"><input type="checkbox" id="ts-robust" checked> Clip y-axes to 0.1–99.9 %</label>
+      <span class="spacer"></span>
+      <button class="btn" id="ts-back" type="button" disabled>↶ Previous zoom</button>
+      <button class="btn" id="ts-reset" type="button">Reset zoom</button>
+      <button class="btn primary" id="ts-download" type="button">Download data…</button>
+    </div>
+    <div class="chart-layout">
+      <aside class="chart-groups" aria-label="Variables to plot">
+        <h3>Show</h3>
+        <div id="ts-group-list" class="group-list"></div>
+      </aside>
+      <div class="chart-area">
+        <p class="hint">Weather station, GNSS, and RACMO2 and ERA5 charts share one time axis: drag across any chart to zoom (all charts follow) and double-click to see everything (<b>Since 1979</b> shows the whole model record); <b>Previous zoom</b> steps back. Click to set the selected time. <b>Y axis</b> on a chart sets its limits; drag the bar under a chart to change its height. Times are UTC (GNSS: GPS time minus 18 s). The GNSS charts are Andrew Hoffman's TRACK solution as delivered (its version and caveats are on the About tab): against base station SGP1 to 31 Dec 2025 and SGP4 from 1 Jan 2026; east and north are true directions at the site, and up is the height of the mark.</p>
+        <div id="ts-charts"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cameras: the AWS camera and the pole camera, one or both side by side -->
+  <section class="panel" id="panel-camera" role="tabpanel" hidden>
+    <header class="dash-head"><h2>Cameras</h2>
+      <div class="seg cam-pick" role="group" aria-label="Which cameras to show">
+        <button type="button" data-cams="aws">AWS</button>
+        <button type="button" data-cams="pole">Pole</button>
+        <button type="button" data-cams="both">Both</button>
+      </div>
+      <span class="dash-sub">nearest photos</span><button class="btn small" type="button" data-open="camera">Full view ⤢</button></header>
+    <div class="panel-bar">
+      <div class="seg cam-pick" role="group" aria-label="Which cameras to show">
+        <button type="button" data-cams="aws" title="The camera on the AWS (every 6 hours)">AWS camera</button>
+        <button type="button" data-cams="pole" title="The camera on a pole looking at the AWS (every hour)">Pole camera</button>
+        <button type="button" data-cams="both">Both</button>
+      </div>
+      <div class="seg" id="cam-hours" role="group" aria-label="Photo times (also used when stepping by camera photo)"></div>
+      <label class="check" title="Hidden photos are also skipped when stepping or playing by camera photo"><input type="checkbox" id="cam-hide-ir"> Hide night (infrared) photos, also when playing</label>
+      <span class="spacer"></span>
+      <button class="btn primary" id="cam-download-range" type="button">Download photos…</button>
+    </div>
+    <div class="cam-layout">
+      <div id="cam-views" class="cam-views"></div>
+      <div class="cam-controls">
+        <input type="range" id="cam-slider" min="0" max="0" value="0" aria-label="Scrub through photos">
+        <span id="cam-count" class="muted"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Satellite data: imagery and DEMs, one shown at a time on maps that share one view -->
+  <section class="panel" id="panel-satellite" role="tabpanel" hidden>
+    <header class="dash-head"><h2>Satellite data</h2>
+      <div class="seg sat-switch" role="group" aria-label="Show imagery or elevation">
+        <button type="button" data-sat="imagery" class="on">Imagery</button>
+        <button type="button" data-sat="dem">DEMs</button>
+      </div>
+      <span class="dash-sub" id="imagery-sub">nearest scene</span><span class="dash-sub" id="dem-sub" hidden>nearest strip</span>
+      <button class="btn small" type="button" data-open="satellite">Full view ⤢</button></header>
+    <div class="panel-bar">
+      <div class="seg sat-switch" role="group" aria-label="Show imagery or elevation">
+        <button type="button" data-sat="imagery" class="on">Imagery (Landsat, Worldview)</button>
+        <button type="button" data-sat="dem">Elevation (DEMs)</button>
+      </div>
+      <span class="hint">Both views share one map position: zoom in on a place in one and it stays in the other.</span>
+    </div>
+    <div class="subpanel" id="panel-imagery">
+      <div class="map-layout">
+        <div class="map-wrap">
+          <div id="imagery-map" class="map"></div>
+          <div id="imagery-loading" class="map-note" hidden>Loading image…</div>
+        </div>
+        <aside class="side">
+          <div class="seg wide" id="img-source" role="group" aria-label="Which scenes to list"></div>
+          <div id="img-band"></div>
+          <div id="img-filters"></div>
+          <div class="scene-head">
+            <button class="btn icon" id="img-prev" type="button" aria-label="Earlier scene">◀</button>
+            <div id="img-current" class="scene-current"></div>
+            <button class="btn icon" id="img-next" type="button" aria-label="Later scene">▶</button>
+          </div>
+          <div id="img-downloads" class="downloads"></div>
+          <div id="img-list" class="scene-list" role="listbox" aria-label="Scenes"></div>
+        </aside>
+      </div>
+    </div>
+
+    <div class="subpanel" id="panel-dem" hidden>
+      <div class="map-layout">
+        <div class="map-wrap">
+          <div id="dem-map" class="map"></div>
+          <div id="dem-legend" class="legend"></div>
+          <div id="dem-loading" class="map-note" hidden>Loading DEM…</div>
+          <div id="dem-readout" class="readout" hidden></div>
+        </div>
+        <aside class="side">
+          <div class="seg wide" id="dem-mode" role="group" aria-label="Display">
+            <button type="button" data-mode="elev" class="on">Elevation</button>
+            <button type="button" data-mode="diff">Difference</button>
+          </div>
+          <div class="seg wide" id="dem-source" role="group" aria-label="Which strips to list"></div>
+          <div id="dem-filters"></div>
+          <div class="scene-head">
+            <button class="btn icon" id="dem-prev" type="button" aria-label="Earlier DEM">◀</button>
+            <div id="dem-current" class="scene-current"></div>
+            <button class="btn icon" id="dem-next" type="button" aria-label="Later DEM">▶</button>
+          </div>
+          <div id="dem-controls"></div>
+          <div class="profile-box">
+            <button class="btn primary wide" id="dem-profile" type="button">Draw a profile</button>
+            <p class="hint" id="dem-profile-hint">Click points on the map, double-click to finish. The profile samples the DEMs ticked under Profile in the list.</p>
+          </div>
+          <div id="dem-downloads" class="downloads"></div>
+          <div id="dem-list" class="scene-list with-head" role="listbox" aria-label="DEM strips"></div>
+        </aside>
+      </div>
+      <div id="dem-profile-panel" class="profile-panel" hidden>
+        <div class="panel-bar">
+          <h3 id="dem-profile-title">Elevation profile</h3>
+          <span class="spacer"></span>
+          <button class="btn" id="dem-profile-csv" type="button">Download profile CSV</button>
+          <button class="btn" id="dem-profile-clear" type="button">Clear</button>
+        </div>
+        <div id="dem-profile-chart"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section class="panel prose" id="panel-about" role="tabpanel" hidden></section>
+</main>
+
+<dialog id="dialog" class="dialog"></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

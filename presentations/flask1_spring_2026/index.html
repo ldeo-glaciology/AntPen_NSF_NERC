@@ -1,0 +1,545 @@
+<title>Flask 1 Spring Weather</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: an instrument panel. A sticky stage pairs the satellite window (left) with three stacked
+   station traces (right) that share one time cursor; scrolling the page drives the cursor. */
+:root {
+  --bg: #eaf0f3;
+  --surface: #f9fbfc;
+  --ink: #0e1f2c;
+  --ink-2: #44535f;
+  --muted: #6f7d88;
+  --rule: #d6dee4;
+  --axis: #b4c1ca;
+  --accent: #c8460d;
+  --accent-ink: #ffffff;
+  --snow: #2a78d6;
+  --temp: #e0507a;
+  --sun: #d99200;
+  --band: rgba(42, 120, 214, 0.09);
+  --land: rgba(200, 70, 13, 0.10);
+  --shade: rgba(14, 31, 44, 0.06);
+  --display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #081219; --surface: #101c26; --ink: #e3ebf0; --ink-2: #a9b7c1; --muted: #7f8e99;
+    --rule: #1d2c37; --axis: #2f404c; --accent: #f07a3e; --accent-ink: #081219;
+    --snow: #3987e5; --temp: #e8607a; --sun: #c98500;
+    --band: rgba(57, 135, 229, 0.13); --land: rgba(240, 122, 62, 0.14); --shade: rgba(227, 235, 240, 0.05);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #081219; --surface: #101c26; --ink: #e3ebf0; --ink-2: #a9b7c1; --muted: #7f8e99;
+  --rule: #1d2c37; --axis: #2f404c; --accent: #f07a3e; --accent-ink: #081219;
+  --snow: #3987e5; --temp: #e8607a; --sun: #c98500;
+  --band: rgba(57, 135, 229, 0.13); --land: rgba(240, 122, 62, 0.14); --shade: rgba(227, 235, 240, 0.05);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--body); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 1360px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Intro */
+.intro { padding-block: 48px 28px; display: grid; gap: 18px; }
+.eyebrow { font: 500 12px/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0; }
+h1 { font: 600 clamp(38px, 6.4vw, 72px)/0.98 var(--display); letter-spacing: 0.005em; margin: 0; text-wrap: balance; max-width: 16ch; }
+.lede { margin: 0; max-width: 62ch; font-size: 17px; color: var(--ink-2); }
+.legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px 28px; margin: 6px 0 0; padding: 0; list-style: none; max-width: 980px; }
+.legend li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 2px 10px; font-size: 14px; color: var(--ink-2); }
+.legend b { color: var(--ink); font-weight: 600; }
+.swatch { width: 22px; height: 2px; border-radius: 1px; margin-top: 10px; background: currentColor; }
+.intro-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 4px; }
+.hint { font: 13px var(--mono); color: var(--muted); }
+.btn { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 6px; padding: 9px 16px; background: var(--accent); color: var(--accent-ink); font-weight: 600; font-size: 14px; cursor: pointer; }
+.btn svg { width: 12px; height: 12px; fill: currentColor; }
+.btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--axis); }
+
+/* Scroll-driven stage */
+.scrolly { position: relative; height: 1000vh; }
+.stage {
+  position: sticky; top: env(safe-area-inset-top, 0px);
+  height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 14px; padding-block: 14px;
+}
+.stage-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px 24px; border-bottom: 1px solid var(--rule); padding-bottom: 12px; }
+.clock { display: grid; gap: 0; min-width: 11ch; }
+.clock-date { font: 500 28px/1.05 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; white-space: nowrap; }
+.clock-time { font: 13px/1.4 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.caption { margin: 0; max-width: 70ch; font-size: 15px; line-height: 1.45; color: var(--ink); min-height: 2.9em; transition: opacity 200ms; }
+.caption b { font-weight: 600; }
+
+.stage-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 22px; min-height: 0; }
+
+.sat { margin: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 6px; min-height: 0; }
+.sat-label { font: 500 11px/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.sat-hold { container-type: size; min-height: 0; display: grid; place-items: center; }
+.sat-frame { position: relative; aspect-ratio: 785 / 806; width: min(100cqw, calc(100cqh * 785 / 806)); max-width: 100%; background: var(--surface); box-shadow: 0 0 0 1px var(--rule); border-radius: 3px; overflow: hidden; }
+.sat-frame img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: opacity 320ms ease; }
+.marker { position: absolute; width: 0; height: 0; }
+.marker::before { content: ""; position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.55); background: var(--accent); }
+.marker span { position: absolute; left: 12px; top: -10px; white-space: nowrap; font: 600 12px/1 var(--body); color: #fff; padding: 4px 6px; border-radius: 3px; background: rgba(8, 18, 25, 0.72); }
+.scalebar { position: absolute; left: 10px; bottom: 10px; display: grid; gap: 3px; font: 500 11px/1 var(--mono); color: #fff; text-shadow: 0 0 3px rgba(0, 0, 0, 0.8); }
+.scalebar i { display: block; height: 4px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45); }
+.sat-cap { font: 13px/1.4 var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; min-height: 1.4em; }
+
+.traces { position: relative; display: grid; grid-template-rows: auto repeat(3, minmax(0, 1fr)); gap: 4px; min-height: 0; }
+.strip { position: relative; height: 24px; }
+.panel-head .k.sq { width: 10px; height: 10px; border-radius: 2px; background: var(--accent); }
+.shot { position: absolute; top: 3px; width: 20px; height: 20px; margin-left: -10px; padding: 0; border: 0; background: transparent; cursor: pointer; display: grid; place-items: center; }
+.shot i { width: 10px; height: 10px; border-radius: 2px; box-shadow: inset 0 0 0 1.5px var(--muted); background: transparent; transition: background 150ms, box-shadow 150ms; }
+.shot.past i { box-shadow: inset 0 0 0 1.5px var(--ink-2); }
+.shot.on i { background: var(--accent); box-shadow: 0 0 0 2px var(--bg); }
+.panel { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+.panel-head { display: flex; align-items: baseline; gap: 8px; padding-left: 52px; font-size: 13px; min-width: 0; }
+.panel-head .k { width: 16px; height: 2px; border-radius: 1px; align-self: center; flex: none; }
+.panel-head strong { font-weight: 600; white-space: nowrap; }
+.panel-head .unit { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.panel-head output { margin-left: auto; font: 500 13px var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.panel svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.tick { font: 11px var(--mono); fill: var(--muted); font-variant-numeric: tabular-nums; }
+.grid line { stroke: var(--rule); stroke-width: 1; }
+.grid line.zero { stroke: var(--axis); }
+.band-label { font: 500 11px var(--body); fill: var(--ink-2); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
+
+.tip { position: absolute; z-index: 3; pointer-events: none; min-width: 168px; padding: 8px 10px; border-radius: 6px; background: var(--surface); box-shadow: 0 0 0 1px var(--rule), 0 6px 18px rgba(8, 18, 25, 0.16); font-size: 12px; display: grid; gap: 3px; }
+.tip[hidden] { display: none; }
+.tip .t { font: 500 12px var(--mono); color: var(--ink-2); margin-bottom: 2px; }
+.tip .r { display: grid; grid-template-columns: 14px auto minmax(0, 1fr); align-items: center; gap: 6px; }
+.tip .r i { width: 14px; height: 2px; border-radius: 1px; }
+.tip .r b { font: 600 12px var(--mono); font-variant-numeric: tabular-nums; }
+.tip .r span { color: var(--muted); }
+.hoverline { stroke: var(--muted); stroke-width: 1; }
+
+/* Notes */
+.notes { padding-block: 56px 72px; display: grid; gap: 28px; border-top: 1px solid var(--rule); }
+.notes h2 { font: 600 30px/1.1 var(--display); margin: 0; letter-spacing: 0.01em; }
+.notes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px 36px; }
+.notes-grid > div { min-width: 0; }
+.notes h3 { font: 600 13px/1.4 var(--body); margin: 0 0 4px; }
+.notes p { margin: 0; color: var(--ink-2); font-size: 14px; max-width: 62ch; }
+.notes a { color: var(--ink); text-decoration-color: var(--accent); text-underline-offset: 3px; }
+code { font: 12.5px var(--mono); background: var(--shade); padding: 1px 4px; border-radius: 3px; }
+details { border-top: 1px solid var(--rule); padding-top: 16px; }
+summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+.table-wrap { overflow-x: auto; margin-top: 12px; }
+table { border-collapse: collapse; font-size: 13px; min-width: 520px; }
+th, td { padding: 5px 14px 5px 0; text-align: right; font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+th { font: 500 11px/1.3 var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+th:first-child, td:first-child { text-align: left; }
+td { font-family: var(--mono); }
+.err { padding: 24px; color: var(--ink); }
+
+@media (max-width: 860px) {
+  .stage { gap: 10px; padding-block: 10px; }
+  .stage-top { grid-template-columns: minmax(0, 1fr) auto; padding-bottom: 8px; gap: 6px 12px; }
+  .caption { grid-column: 1 / -1; grid-row: 2; font-size: 13.5px; min-height: 3.9em; }
+  .clock-date { font-size: 21px; }
+  .stage-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 8px; }
+  .sat { grid-template-rows: minmax(0, 1fr) auto; }
+  .sat-label { display: none; }
+  .sat-cap { font-size: 12px; text-align: center; }
+  .panel-head { font-size: 12px; padding-left: 40px; }
+  .panel-head .unit { display: none; }
+  .marker span { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sat-frame img, .caption, .shot i { transition: none; }
+}
+</style>
+
+<header class="wrap intro">
+  <p class="eyebrow">Flask Glacier, Antarctic Peninsula · Flask 1 weather station</p>
+  <h1>Snow, cloud and sun at Flask 1</h1>
+  <p class="lede">One month of hourly readings from the Flask 1 weather station, from 15 October to the team's landing on 15 November 2026, alongside every Landsat image of the glacier from the same weeks. As you scroll, a cursor moves through the record. Watch for the late-October storm, the cloud that came with it, and the clear sky on landing day.</p>
+  <ul class="legend">
+    <li><span class="swatch" style="color: var(--snow)"></span><span><b>Snow depth</b>, as change since 15 October. A rise means snow is building up under the sensor.</span></li>
+    <li><span class="swatch" style="color: var(--temp)"></span><span><b>Air temperature</b>, hourly mean.</span></li>
+    <li><span class="swatch" style="color: var(--sun)"></span><span><b>Incoming sunlight</b> (shortwave). Clear days draw tall, smooth arches; cloud flattens and breaks them up.</span></li>
+  </ul>
+  <div class="intro-actions">
+    <button class="btn" id="play-intro" type="button"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>Play the month</button>
+    <span class="hint">or scroll down</span>
+  </div>
+</header>
+
+<section class="scrolly" id="scrolly" aria-label="Station record and Landsat images, driven by scrolling">
+  <div class="stage wrap" id="stage">
+    <div class="stage-top">
+      <div class="clock" aria-live="off">
+        <span class="clock-date" id="clock-date">Thu 15 Oct</span>
+        <span class="clock-time" id="clock-time">00:00 · station clock</span>
+      </div>
+      <p class="caption" id="caption"></p>
+      <button class="btn ghost" id="play" type="button" aria-pressed="false"><svg viewBox="0 0 12 12" aria-hidden="true"><path id="play-icon" d="M2 1l9 5-9 5z"/></svg><span id="play-text">Play</span></button>
+    </div>
+    <div class="stage-body">
+      <figure class="sat">
+        <span class="sat-label" id="sat-label">Latest Landsat image</span>
+        <div class="sat-hold">
+          <div class="sat-frame" id="sat-frame">
+            <img id="img-a" alt="">
+            <img id="img-b" alt="" style="opacity: 0">
+            <div class="marker" id="marker"><span>Flask 1</span></div>
+            <div class="scalebar" id="scalebar"><span>5 km</span><i></i></div>
+          </div>
+        </div>
+        <figcaption class="sat-cap" id="sat-cap">&nbsp;</figcaption>
+      </figure>
+      <div class="traces" id="traces">
+        <div class="strip-wrap">
+          <div class="panel-head"><span class="k sq"></span><strong>Landsat images</strong><span class="unit">select one to jump to it</span></div>
+          <div class="strip" id="strip"></div>
+        </div>
+        <div class="panel" data-key="snow">
+          <div class="panel-head"><span class="k" style="background: var(--snow)"></span><strong>Snow depth change</strong><span class="unit">cm since 15 Oct</span><output id="v-snow">–</output></div>
+          <svg id="svg-snow" role="img" aria-label="Snow depth change, 15 October to 15 November 2026"></svg>
+        </div>
+        <div class="panel" data-key="temp">
+          <div class="panel-head"><span class="k" style="background: var(--temp)"></span><strong>Air temperature</strong><span class="unit">°C</span><output id="v-temp">–</output></div>
+          <svg id="svg-temp" role="img" aria-label="Air temperature, 15 October to 15 November 2026"></svg>
+        </div>
+        <div class="panel" data-key="sw">
+          <div class="panel-head"><span class="k" style="background: var(--sun)"></span><strong>Incoming sunlight</strong><span class="unit">shortwave, W/m²</span><output id="v-sw">–</output></div>
+          <svg id="svg-sw" role="img" aria-label="Incoming shortwave radiation, 15 October to 15 November 2026"></svg>
+        </div>
+        <div class="tip" id="tip" hidden></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap notes">
+  <h2>About the data</h2>
+  <div class="notes-grid">
+    <div>
+      <h3>Snow depth</h3>
+      <p>The station's <code>Snow_Depth</code> record from its sonic ranger, shown as the change since 15 October. In November the sensor sometimes returned impossible readings (as low as −8 m); the 49 hours more than 5 cm from their 9-hour running median are left out.</p>
+    </div>
+    <div>
+      <h3>Temperature and sunlight</h3>
+      <p>Hourly means of <code>AirTmpC_Avg</code> and <code>SW_IN</code>. Times are the station logger's clock as recorded. The record here ends at 11:00 on 15 November.</p>
+    </div>
+    <div>
+      <h3>Landsat images</h3>
+      <p>Landsat 8 and 9 Collection 2 Level-1 red, green and blue bands for the 23.6 km Flask region, converted to top-of-atmosphere reflectance and shown with one fixed stretch, so brightness compares fairly between dates. Each image is placed at midday on the day it was taken; overpass times are in UTC. Browse every scene in the <a href="https://storage.googleapis.com/ldeo-glaciology/landsat/flask_region/index.html" target="_blank" rel="noopener">Flask Landsat record</a>.</p>
+    </div>
+  </div>
+  <details>
+    <summary>Daily values table</summary>
+    <div class="table-wrap">
+      <table id="daily">
+        <thead><tr><th>Date</th><th>Snow depth change (cm)</th><th>Min temp (°C)</th><th>Max temp (°C)</th><th>Peak sunlight (W/m²)</th><th>Landsat</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </details>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+(async function () {
+  const $ = (id) => document.getElementById(id);
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  let D;
+  try {
+    D = await fetch("data.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  } catch (e) {
+    $("stage").innerHTML = '<p class="err">The station data (data.json) did not load. Reload the page to try again.</p>';
+    return;
+  }
+
+  // Station times are handled as UTC inside Date so the browser's time zone never shifts them.
+  const [y0, m0, d0] = D.start.slice(0, 10).split("-").map(Number);
+  const BASE = Date.UTC(y0, m0 - 1, d0);
+  const TOTAL = D.hours_total;
+  const LAST = D.hours[D.hours.length - 1];
+  const dateAt = (h) => new Date(BASE + h * 3600e3);
+  const fmtDay = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+  const fmtShort = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+  const pad = (n) => String(n).padStart(2, "0");
+
+  const series = {};
+  for (const key of ["snow", "temp", "sw"]) {
+    const arr = new Array(TOTAL + 1).fill(null);
+    D.hours.forEach((h, i) => { arr[h] = D[key][i]; });
+    series[key] = arr;
+  }
+  const fmtVal = {
+    snow: (v) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(0) + " cm",
+    temp: (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1) + " °C",
+    sw: (v) => Math.round(v).toLocaleString("en-GB") + " W/m²",
+  };
+  const valueAt = (key, h) => {
+    const i = Math.min(Math.floor(h), LAST);
+    for (let j = i; j >= Math.max(0, i - 3); j--) if (series[key][j] != null) return series[key][j];
+    return null;
+  };
+
+  // Hours since 15 Oct 00:00 on the station clock.
+  const H = (month, day, hour = 0) => (Date.UTC(y0, month - 1, day, hour) - BASE) / 3600e3;
+  const STORM = [H(10, 24, 11), H(10, 30, 0)];
+  const LANDING = [H(11, 15, 0), H(11, 16, 0)];
+
+  const EVENTS = [
+    [H(10, 15), H(10, 17), "<b>Mid-October.</b> Clear, sunny days: the sunlight trace draws tall, smooth arches, and Landsat sees the glacier almost cloud-free on 16 October."],
+    [H(10, 17), H(10, 23), "<b>17–22 October.</b> Changeable weather. On 17 October Landsat sees nothing but cloud, and the sunlight peaks stay low."],
+    [H(10, 23), H(10, 24, 11), "<b>23–24 October.</b> The warmest days of the month, reaching about +11 °C."],
+    [H(10, 24, 11), H(10, 30), "<b>24–30 October: snowfall.</b> The snow surface under the sensor rises about 80 cm in six days. Landsat on 24 and 25 October shows thick cloud over the glacier."],
+    [H(10, 30), H(11, 3), "<b>After the storm.</b> The sky clears and sunlight peaks pass 1,000 W/m². Landsat gets clear views on 31 October and 2 November."],
+    [H(11, 3), H(11, 15), "<b>Early November.</b> Colder, with a mix of cloudy and sunny days."],
+    [H(11, 15), H(11, 16), "<b>15 November: landing day.</b> The team lands at Flask 1 on a cold, clear day: −12 °C overnight, then strong, steady sunshine above 1,000 W/m². The station record here ends at 11:00."],
+    [H(11, 16), TOTAL + 1, "<b>16 November.</b> Landsat, the day after the landing, sees the glacier under clear skies."],
+  ];
+
+  // Satellite panel
+  const scenes = D.scenes;
+  scenes.forEach((s) => { const im = new Image(); im.src = s.img; });
+  const st = scenes[0].station;
+  $("marker").style.left = st[0] * 100 + "%";
+  $("marker").style.top = st[1] * 100 + "%";
+  $("scalebar").querySelector("i").style.width = (5 / scenes[0].width_km) * 100 + "%";
+  $("scalebar").style.width = "100%";
+  const imgs = [$("img-a"), $("img-b")];
+  let front = 0, shownScene = -1;
+  function showScene(i, upcoming) {
+    const s = scenes[i];
+    const t = s.utc.slice(11, 16);
+    $("sat-label").textContent = upcoming ? "Next Landsat image" : "Latest Landsat image";
+    $("sat-cap").textContent = `${s.platform} · ${fmtShort.format(new Date(s.date + "T00:00Z"))} · ${t} UTC`;
+    if (i === shownScene) return;
+    shownScene = i;
+    const back = 1 - front;
+    imgs[back].src = s.img;
+    imgs[back].alt = `Landsat image of Flask Glacier, ${s.date}`;
+    imgs[back].style.opacity = 1;
+    imgs[front].style.opacity = 0;
+    front = back;
+  }
+
+  // Landsat markers on the shared time axis
+  const shots = scenes.map((s, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "shot";
+    b.setAttribute("aria-label", `${s.platform}, ${s.date}: jump to this image`);
+    b.title = `${s.platform}, ${fmtShort.format(new Date(s.date + "T00:00Z"))}`;
+    b.appendChild(document.createElement("i"));
+    b.addEventListener("click", () => { stopPlay(); jumpTo(s.hour); });
+    $("strip").appendChild(b);
+    return b;
+  });
+
+  // Charts
+  const PANELS = [
+    { key: "snow", domain: [-8, 108], ticks: [0, 50, 100], fmt: (v) => String(v) },
+    { key: "temp", domain: [-15, 13], ticks: [-10, 0, 10], fmt: (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v), zero: true },
+    { key: "sw", domain: [0, 1180], ticks: [0, 500, 1000], fmt: (v) => v.toLocaleString("en-GB"), area: true, axis: true },
+  ];
+  let x = d3.scaleLinear();
+  let margin = { l: 52, r: 12 };
+  let cursorHour = 0;
+
+  function drawAll() {
+    margin.l = window.innerWidth <= 860 ? 40 : 52;
+    for (const p of PANELS) draw(p);
+    shots.forEach((b, i) => { b.style.left = x(scenes[i].hour) + "px"; });
+    setHour(cursorHour, true);
+  }
+
+  function draw(p) {
+    const svg = d3.select("#svg-" + p.key);
+    const box = svg.node().getBoundingClientRect();
+    const W = Math.max(box.width, 100), Ht = Math.max(box.height, 40);
+    const m = { l: margin.l, r: margin.r, t: 4, b: p.axis ? 20 : 4 };
+    x = d3.scaleLinear([0, TOTAL], [m.l, W - m.r]);
+    const y = d3.scaleLinear(p.domain, [Ht - m.b, m.t]);
+    p.y = y; p.H = Ht; p.m = m;
+    svg.attr("viewBox", `0 0 ${W} ${Ht}`).selectAll("*").remove();
+
+    const clipId = "past-" + p.key;
+    p.clip = svg.append("clipPath").attr("id", clipId).append("rect").attr("x", 0).attr("y", -10).attr("height", Ht + 20).attr("width", 0);
+
+    svg.append("rect").attr("x", x(STORM[0])).attr("width", x(STORM[1]) - x(STORM[0])).attr("y", m.t).attr("height", Ht - m.t - m.b).attr("fill", "var(--band)");
+    svg.append("rect").attr("x", x(LANDING[0])).attr("width", x(LANDING[1]) - x(LANDING[0])).attr("y", m.t).attr("height", Ht - m.t - m.b).attr("fill", "var(--land)");
+    if (p.key === "snow") svg.append("text").attr("class", "band-label").attr("x", x(STORM[0]) + 5).attr("y", m.t + 12).text("Snowfall");
+    if (p.key === "temp") svg.append("text").attr("class", "band-label").attr("x", x(LANDING[0]) - 4).attr("y", m.t + 12).attr("text-anchor", "end").text("Landing");
+
+    const g = svg.append("g").attr("class", "grid");
+    for (const t of p.ticks) {
+      g.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(t)).attr("y2", y(t)).attr("class", p.zero && t === 0 ? "zero" : null);
+      svg.append("text").attr("class", "tick").attr("x", m.l - 8).attr("y", y(t)).attr("dy", "0.32em").attr("text-anchor", "end").text(p.fmt(t));
+    }
+    if (p.axis) {
+      const ax = svg.append("g").attr("class", "grid");
+      for (let d = 0; d <= TOTAL / 24; d++) {
+        const xx = x(d * 24);
+        ax.append("line").attr("x1", xx).attr("x2", xx).attr("y1", Ht - m.b).attr("y2", Ht - m.b + (d % 7 === 0 ? 6 : 3));
+        if (d % 7 === 0) svg.append("text").attr("class", "tick").attr("x", xx).attr("y", Ht - 2).attr("text-anchor", "middle").text(fmtShort.format(dateAt(d * 24)));
+      }
+    }
+
+    const pts = series[p.key].map((v, h) => [h, v]).slice(0, LAST + 1);
+    const line = d3.line().defined((d) => d[1] != null).x((d) => x(d[0])).y((d) => y(d[1])).curve(d3.curveMonotoneX);
+    const color = `var(--${p.key === "sw" ? "sun" : p.key})`;
+    if (p.area) {
+      const area = d3.area().defined((d) => d[1] != null).x((d) => x(d[0])).y0(y(0)).y1((d) => y(d[1])).curve(d3.curveMonotoneX);
+      svg.append("path").attr("d", area(pts)).attr("fill", color).attr("opacity", 0.12).attr("clip-path", `url(#${clipId})`);
+    }
+    svg.append("path").attr("d", line(pts)).attr("fill", "none").attr("stroke", color).attr("stroke-width", 1.5).attr("opacity", 0.3).attr("stroke-linejoin", "round");
+    svg.append("path").attr("d", line(pts)).attr("fill", "none").attr("stroke", color).attr("stroke-width", 2).attr("stroke-linejoin", "round").attr("stroke-linecap", "round").attr("clip-path", `url(#${clipId})`);
+
+    p.hover = svg.append("line").attr("class", "hoverline").attr("y1", m.t).attr("y2", Ht - m.b).style("display", "none");
+    p.cursor = svg.append("line").attr("y1", m.t - 2).attr("y2", Ht - m.b).attr("stroke", "var(--ink)").attr("stroke-width", 1.5);
+    p.dot = svg.append("circle").attr("r", 4.5).attr("fill", color).attr("stroke", "var(--surface)").attr("stroke-width", 2);
+  }
+
+  function setHour(h, force) {
+    h = Math.max(0, Math.min(TOTAL, h));
+    if (!force && Math.abs(h - cursorHour) < 0.01) return;
+    cursorHour = h;
+    const cx = x(h);
+    for (const p of PANELS) {
+      if (!p.cursor) continue;
+      p.clip.attr("width", Math.min(cx, x(LAST)));
+      p.cursor.attr("x1", cx).attr("x2", cx);
+      const v = valueAt(p.key, h);
+      const ended = h > LAST + 1;
+      p.dot.style("display", v == null || ended ? "none" : null).attr("cx", Math.min(cx, x(LAST))).attr("cy", v == null ? 0 : p.y(v));
+      $("v-" + p.key).textContent = v == null || ended ? "no data" : fmtVal[p.key](v);
+    }
+    const d = dateAt(Math.floor(h));
+    $("clock-date").textContent = fmtDay.format(d);
+    $("clock-time").textContent = `${pad(d.getUTCHours())}:00 · station clock`;
+
+    const ev = EVENTS.find((e) => h >= e[0] && h < e[1]);
+    const html = ev ? ev[2] : "";
+    if ($("caption").dataset.html !== html) { $("caption").dataset.html = html; $("caption").innerHTML = html; }
+
+    let idx = -1;
+    scenes.forEach((s, i) => { if (s.hour <= h) idx = i; });
+    showScene(Math.max(idx, 0), idx < 0);
+    shots.forEach((b, i) => { b.classList.toggle("on", i === Math.max(idx, 0) && idx >= 0); b.classList.toggle("past", scenes[i].hour <= h); });
+  }
+
+  // Scroll drives the cursor
+  const scrolly = $("scrolly");
+  function range() {
+    const top = scrolly.getBoundingClientRect().top + window.scrollY;
+    return { top, span: Math.max(1, scrolly.offsetHeight - window.innerHeight) };
+  }
+  let ticking = false;
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      const r = range();
+      const p = Math.max(0, Math.min(1, (window.scrollY - r.top) / r.span));
+      setHour(p * TOTAL);
+    });
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  function topFor(h) { const r = range(); return r.top + (h / TOTAL) * r.span; }
+  function jumpTo(h) { window.scrollTo({ top: topFor(h), behavior: reduceMotion ? "auto" : "smooth" }); }
+
+  // Play: walk the cursor through the month in about 30 seconds by scrolling the page.
+  let playing = false, last = 0, playHour = 0;
+  const RATE = TOTAL / 30; // hours per second
+  function frame(t) {
+    if (!playing) return;
+    const dt = last ? (t - last) / 1000 : 0;
+    last = t;
+    playHour = Math.min(TOTAL, playHour + dt * RATE);
+    window.scrollTo(0, topFor(playHour));
+    if (playHour >= TOTAL) { stopPlay(); return; }
+    requestAnimationFrame(frame);
+  }
+  function startPlay() {
+    playHour = cursorHour >= TOTAL - 1 ? 0 : cursorHour;
+    window.scrollTo(0, topFor(playHour));
+    playing = true; last = 0;
+    $("play").setAttribute("aria-pressed", "true");
+    $("play-text").textContent = "Pause";
+    $("play-icon").setAttribute("d", "M2 1h3v10H2zM7 1h3v10H7z");
+    requestAnimationFrame(frame);
+  }
+  function stopPlay() {
+    if (!playing) return;
+    playing = false;
+    $("play").setAttribute("aria-pressed", "false");
+    $("play-text").textContent = "Play";
+    $("play-icon").setAttribute("d", "M2 1l9 5-9 5z");
+  }
+  $("play").addEventListener("click", () => (playing ? stopPlay() : startPlay()));
+  $("play-intro").addEventListener("click", () => startPlay());
+  for (const ev of ["wheel", "touchstart", "keydown"]) window.addEventListener(ev, (e) => { if (e.type === "keydown" && e.target.closest("button")) return; stopPlay(); }, { passive: true });
+
+  // Hover readout and click-to-jump on the traces
+  const traces = $("traces"), tip = $("tip");
+  const KEYS = [["snow", "Snow depth change", "--snow"], ["temp", "Air temperature", "--temp"], ["sw", "Incoming sunlight", "--sun"]];
+  function hourFromEvent(e) {
+    const r = $("svg-snow").getBoundingClientRect();
+    return x.invert(e.clientX - r.left);
+  }
+  traces.addEventListener("pointermove", (e) => {
+    if (e.target.closest(".shot")) return;
+    const h = hourFromEvent(e);
+    if (h < 0 || h > TOTAL) { hideHover(); return; }
+    const hh = Math.round(h), xx = x(hh);
+    for (const p of PANELS) p.hover.attr("x1", xx).attr("x2", xx).style("display", null);
+    const d = dateAt(hh);
+    tip.replaceChildren();
+    const t = document.createElement("div"); t.className = "t"; t.textContent = `${fmtDay.format(d)} · ${pad(d.getUTCHours())}:00`; tip.appendChild(t);
+    for (const [k, label, c] of KEYS) {
+      const row = document.createElement("div"); row.className = "r";
+      const i = document.createElement("i"); i.style.background = `var(${c})`;
+      const b = document.createElement("b"); const v = hh <= LAST ? series[k][hh] : null; b.textContent = v == null ? "no data" : fmtVal[k](v);
+      const s = document.createElement("span"); s.textContent = label;
+      row.append(i, b, s); tip.appendChild(row);
+    }
+    tip.hidden = false;
+    const tr = traces.getBoundingClientRect();
+    const left = e.clientX - tr.left;
+    const tw = tip.offsetWidth;
+    tip.style.left = (left + 14 + tw > tr.width ? left - tw - 14 : left + 14) + "px";
+    tip.style.top = Math.max(0, e.clientY - tr.top - tip.offsetHeight - 12) + "px";
+  });
+  function hideHover() { tip.hidden = true; for (const p of PANELS) p.hover && p.hover.style("display", "none"); }
+  traces.addEventListener("pointerleave", hideHover);
+  traces.addEventListener("click", (e) => {
+    if (e.target.closest(".shot")) return;
+    const h = hourFromEvent(e);
+    if (h >= 0 && h <= TOTAL) { stopPlay(); jumpTo(h); }
+  });
+
+  // Daily table (the same numbers the traces show, one row per day)
+  const tbody = document.querySelector("#daily tbody");
+  for (let day = 0; day * 24 <= LAST; day++) {
+    const hrs = d3.range(day * 24, Math.min(day * 24 + 24, LAST + 1));
+    const vals = (k) => hrs.map((h) => series[k][h]).filter((v) => v != null);
+    const snow = d3.median(vals("snow")), tmin = d3.min(vals("temp")), tmax = d3.max(vals("temp")), sw = d3.max(vals("sw"));
+    const date = dateAt(day * 24);
+    const shot = scenes.filter((s) => s.date === date.toISOString().slice(0, 10)).map((s) => s.platform).join(", ");
+    const tr = document.createElement("tr");
+    const cells = [fmtDay.format(date), snow == null ? "–" : (snow >= 0 ? "+" : "−") + Math.abs(snow).toFixed(0), tmin == null ? "–" : fmtVal.temp(tmin).replace(" °C", ""), tmax == null ? "–" : fmtVal.temp(tmax).replace(" °C", ""), sw == null ? "–" : Math.round(sw).toLocaleString("en-GB"), shot || ""];
+    for (const c of cells) { const td = document.createElement("td"); td.textContent = c; tr.appendChild(td); }
+    tbody.appendChild(tr);
+  }
+
+  new ResizeObserver(() => drawAll()).observe(traces);
+  drawAll();
+  onScroll();
+})();
+</script>

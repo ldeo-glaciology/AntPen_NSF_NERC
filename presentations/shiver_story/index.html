@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SHIVER Ice Velocity Story</title>
+  <meta name="description" content="How 43 satellite ice velocity datasets for Antarctica and Greenland were put on one grid, and what the unified record shows.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,650&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/story.css">
+</head>
+<body>
+  <div id="stage" aria-hidden="true">
+    <canvas id="map"></canvas>
+    <div id="credit"></div>
+    <div id="caption"></div>
+    <div id="brand"><h1>SHIVER</h1><p>Six decades of ice-sheet motion, in one place</p></div>
+    <div id="endcard">
+      <h1>SHIVER</h1>
+      <p class="sub">The Sheffield Ice Velocity ExploreR. Open data, open code, one grid.</p>
+      <p class="url">shiver-ice-velocity.github.io/SHIVER</p>
+      <p class="url">shiver-zarr.readthedocs.io</p>
+      <p class="small">Davison et al., submitted. Data: doi.org/10.5281/zenodo.21375859. Built on the work of the teams behind all 43 contributing datasets.</p>
+    </div>
+  </div>
+  <div id="loading" role="status">Loading ice velocity data…</div>
+
+  <header class="hero">
+    <h1 id="hero-title"></h1>
+    <p class="subtitle" id="hero-subtitle"></p>
+    <p class="dek" id="hero-dek"></p>
+    <p class="byline">An explainer of Davison et al., “The Sheffield Ice Velocity ExploreR (SHIVER)”, submitted. All maps and charts are drawn from the public SHIVER data.</p>
+    <p class="scroll-hint">Scroll to begin <span aria-hidden="true">↓</span></p>
+  </header>
+
+  <main id="steps"></main>
+
+  <footer class="credits">
+    <div class="credits-inner">
+      <h2>The short version</h2>
+      <p>A vertical video of the same story, with no sound, runs for about 70 seconds.</p>
+      <video class="short-video" controls playsinline preload="metadata" src="video/shiver_short_web.mp4" aria-label="Short silent video of the SHIVER story"></video>
+
+      <h2 class="sources-head">Sources and method</h2>
+      <p>Everything on this page was read from the public SHIVER Zarr stores on 30 October 2026
+        (Antarctica v1.5.0, updated 8 October; Greenland v1.6.0, updated 23 October), except where noted. The code is in
+        <code>presentations/shiver_story/scripts/</code>.</p>
+
+      <h3>The project</h3>
+      <ul>
+        <li>Davison, B. J., Sole, A. J., Kingslake, J., Winter, K., Hoffman, A., Cordero, I., Livingstone, S. J., and Thorpe, S.
+          The Sheffield Ice Velocity ExploreR (SHIVER): an online tool for low latency exploration, analysis and extraction of
+          unified satellite-derived ice velocity data for Earth's ice sheets. Submitted. The agreement statistics and load-test
+          figures on this page come from this paper.</li>
+        <li>Davison, B. J. (2026). SHIVER: a unified satellite-derived ice velocity dataset for Earth's ice sheets. Zenodo.
+          <a href="https://doi.org/10.5281/zenodo.21375859">doi:10.5281/zenodo.21375859</a> (all versions).</li>
+        <li><a href="https://shiver-ice-velocity.github.io/SHIVER/">Web app</a> ·
+          <a href="https://shiver-zarr.readthedocs.io/">Documentation</a> ·
+          <a href="https://source.coop/uos-shiver">Data on Source Cooperative</a> ·
+          <a href="https://github.com/shiver-ice-velocity/SHIVER">App code</a> ·
+          <a href="https://github.com/shiver-ice-velocity/SHIVER-zarr">Data code</a></li>
+      </ul>
+
+      <h3>What we calculated for this page</h3>
+      <ul>
+        <li><strong>Ice speed and flow lines.</strong> MEaSUREs multi-year 2020–22 for Antarctica (1.6 km pyramid level) and MEaSUREs
+          annual 2022/23 for Greenland (800 m level). Flow lines follow measured direction; their pace goes as speed<sup>0.55</sup>, so they are
+          not to scale. Greenland is drawn above Antarctica on one canvas; the ice sheets' relative position and size at the
+          top of the page are for layout only.</li>
+        <li><strong>Image pair.</strong> Sentinel-2 L2A band 4, tile 14CMB, 15 December 2024 and 8 January 2025 (Copernicus data via AWS Open Data).
+          Phase correlation on 3.84 km windows, median of the best 70% of 196 windows: 329 m, about 5,010 m/yr. The SHIVER comparison is the median over the same
+          12 km box for the epochs that overlap the pair: ITS_LIVE annual 2024, 4,873; SID annual 2024, 4,824; MEaSUREs annual 2024/25, 4,987 m/yr
+          (MEaSUREs covers only 6% of the box). SHIFT has no data in this box for those dates.</li>
+        <li><strong>Epoch counts.</strong> From the <code>data_source</code> and <code>time_bnds</code> variables of the stores. They grow as PROMICE updates arrive.</li>
+        <li><strong>Pine Island tile and cube.</strong> 44 epochs at full 200 m resolution, at most one per dataset per year, chosen for coverage. Speeds above 4,000 m/yr share one colour.</li>
+        <li><strong>Chunk reads.</strong> We listed every chunk of the <code>speed</code> array that a 6 km box at Pine Island falls in and read each object's size from the server.
+          Timeseries store: 2 reads, 9.9 MB. Cubed store: 10 reads, 69 MB. Spatial store: 2,809 reads, of which 609 hold data, 614 MB.</li>
+        <li><strong>Time series.</strong> Spatial median of all valid pixels, then the app's Hampel filter (3 scaled MADs, 5-epoch window), as in the app's code. Pine Island: 6 km box at 75.2051°S, 99.6068°W;
+          59 of 596 points rejected; the early and late values are medians for 1992–96 and 2021 onward. Saqqarliup Sermia: 1 km box at 68.8267°N, 50.1874°W; 117 of 1,730 rejected.
+          Its factor of two is the median of the yearly ratio of 95th to 5th percentile speed, 2015–22, for epochs of 40 days or shorter (2.1).</li>
+        <li><strong>Speed change.</strong> MEaSUREs multi-year 2020–22 minus 1995–2001, drawn at 1.6 km, and 400 m in the zooms. Changes under 15 m/yr fade out.</li>
+        <li><strong>App speeds.</strong> From the paper's load test, which measures the server only. A data-cube request is accepted within tens of milliseconds, and the file itself arrives later by email, so we do not quote a cube time.</li>
+      </ul>
+
+      <h3>Papers cited above</h3>
+      <ul>
+        <li>Alley et al. (2018). <em>Journal of Glaciology</em> 64, 321–332. <a href="https://doi.org/10.1017/jog.2018.23">doi:10.1017/jog.2018.23</a></li>
+        <li>Davison et al. (2025). <em>Earth System Science Data</em> 17, 3259–3281. <a href="https://doi.org/10.5194/essd-17-3259-2025">doi:10.5194/essd-17-3259-2025</a></li>
+        <li>Gardner et al. (2025). <em>The Cryosphere</em> 19, 3517–3533. <a href="https://doi.org/10.5194/tc-19-3517-2025">doi:10.5194/tc-19-3517-2025</a></li>
+        <li>Greene and Gardner (2025). <em>Science</em> 390, 945–950. <a href="https://doi.org/10.1126/science.adx6654">doi:10.1126/science.adx6654</a></li>
+        <li>Guizar-Sicairos et al. (2008). <em>Optics Letters</em> 33, 156–158. <a href="https://doi.org/10.1364/OL.33.000156">doi:10.1364/OL.33.000156</a></li>
+        <li>Hogg et al. (2017). <em>Geophysical Research Letters</em> 44. <a href="https://doi.org/10.1002/2016GL072110">doi:10.1002/2016GL072110</a></li>
+        <li>Joughin et al. (2021). <em>Science Advances</em> 7, eabg3080. <a href="https://doi.org/10.1126/sciadv.abg3080">doi:10.1126/sciadv.abg3080</a></li>
+        <li>Li et al. (2023). <em>Nature Communications</em> 14, 4061. <a href="https://doi.org/10.1038/s41467-023-39588-x">doi:10.1038/s41467-023-39588-x</a></li>
+        <li>Miles et al. (2026). zarr-python v3.2.1. <a href="https://doi.org/10.5281/zenodo.20038593">doi:10.5281/zenodo.20038593</a></li>
+        <li>Mouginot et al. (2014). <em>Geophysical Research Letters</em> 41, 1576–1584. <a href="https://doi.org/10.1002/2013GL059069">doi:10.1002/2013GL059069</a></li>
+        <li>Otosaka et al. (2023). <em>Earth System Science Data</em> 15, 1597–1616. <a href="https://doi.org/10.5194/essd-15-1597-2023">doi:10.5194/essd-15-1597-2023</a></li>
+        <li>Rignot et al. (2022). <em>Geophysical Research Letters</em> 49, e2022GL100141. <a href="https://doi.org/10.1029/2022GL100141">doi:10.1029/2022GL100141</a></li>
+        <li>Scambos et al. (2004). <em>Geophysical Research Letters</em> 31, L18402. <a href="https://doi.org/10.1029/2004GL020670">doi:10.1029/2004GL020670</a></li>
+        <li>Seroussi et al. (2019). <em>The Cryosphere</em> 13, 1441–1471. <a href="https://doi.org/10.5194/tc-13-1441-2019">doi:10.5194/tc-13-1441-2019</a></li>
+        <li>Tedstone et al. (2015). <em>Nature</em> 526, 692–695. <a href="https://doi.org/10.1038/nature15722">doi:10.1038/nature15722</a></li>
+        <li>Williams et al. (2020). <em>Scientific Reports</em> 10, 1647. <a href="https://doi.org/10.1038/s41598-020-58355-2">doi:10.1038/s41598-020-58355-2</a></li>
+      </ul>
+      <p class="small">The 43 contributing datasets and their full citations are listed in the
+        <a href="https://shiver-zarr.readthedocs.io/en/latest/zarr_data/contributing_data.html">SHIVER documentation</a>. If you use a dataset, cite its creators.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+  <script type="module">
+    import { TITLE, SUBTITLE, DEK } from "./js/beats.js";
+    document.getElementById("hero-title").textContent = TITLE;
+    document.getElementById("hero-subtitle").textContent = SUBTITLE;
+    document.getElementById("hero-dek").textContent = DEK;
+  </script>
+</body>
+</html>

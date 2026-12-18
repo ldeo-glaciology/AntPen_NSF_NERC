@@ -1,0 +1,14 @@
+{
+  "name": "shiver-story",
+  "private": true,
+  "description": "Scroll story and short video about the SHIVER ice velocity archive",
+  "type": "module",
+  "scripts": {
+    "serve": "python3 -m http.server 8766",
+    "video": "node scripts/render_video.mjs --version short"
+  },
+  "devDependencies": {
+    "ffmpeg-static": "5.2.0",
+    "playwright-core": "1.48.2"
+  }
+}

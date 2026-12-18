@@ -1,0 +1,668 @@
+{
+ "speedRange": [
+  1.0,
+  4000.0
+ ],
+ "greOffset": [
+  -100.0,
+  6100.0
+ ],
+ "ant": {
+  "src": "assets/speed_ant.webp",
+  "bbox": [
+   -2867.2,
+   2867.2,
+   -2456.4,
+   2457.2
+  ]
+ },
+ "change": {
+  "src": "assets/change_ant.webp",
+  "bbox": [
+   -2867.2,
+   2867.2,
+   -2456.4,
+   2457.2
+  ]
+ },
+ "gre": {
+  "src": "assets/speed_gre.webp",
+  "bbox": [
+   -749.7,
+   749.5,
+   2750.5,
+   5449.7
+  ]
+ },
+ "changeHi": {
+  "peninsula": {
+   "src": "assets/change_peninsula.webp",
+   "bbox": [
+    -2534.6,
+    -2247.8,
+    1173.8,
+    1353.4
+   ]
+  },
+  "ase": {
+   "src": "assets/change_ase.webp",
+   "bbox": [
+    -1721.8,
+    -1277.4,
+    -707.4,
+    29.0
+   ]
+  }
+ },
+ "series": {
+  "pig": {
+   "n": 537,
+   "sources": 12,
+   "rejected": 59,
+   "first": 1992.1095140314853,
+   "last": 2024.498288843258,
+   "box_m": 6000.0,
+   "early": 2618.35009765625,
+   "late": 4702.48046875,
+   "pct": 79.59708569756607
+  },
+  "saq": {
+   "n": 1613,
+   "sources": 13,
+   "rejected": 117,
+   "first": 1984.996577686516,
+   "last": 2026.7200547570158,
+   "box_m": 1000.0,
+   "annual_2015_2022": [
+    104.5,
+    276.8999938964844
+   ],
+   "short_2015_2022": [
+    73.27400131225586,
+    336.8990069580078
+   ],
+   "yearly_ratio_median": 2.1495127752127186,
+   "peak_2025": 540.3799755859375
+  }
+ },
+ "chips": {
+  "bbox": [
+   -1663.9,
+   -1536.1,
+   -363.3,
+   -235.5
+  ],
+  "px": 640,
+  "frames": [
+   {
+    "k": 0,
+    "src": "assets/chips/f000.webp",
+    "name": "ENVEO_ERS",
+    "family": "esa",
+    "start": "1992-01-11",
+    "end": "1992-03-12",
+    "y": 1992.03,
+    "cov": 0.52
+   },
+   {
+    "k": 3,
+    "src": "assets/chips/f003.webp",
+    "name": "Joughin_PIG_ERS",
+    "family": "joughin",
+    "start": "1994-01-22",
+    "end": "1994-01-25",
+    "y": 1994.06,
+    "cov": 0.45
+   },
+   {
+    "k": 6,
+    "src": "assets/chips/f006.webp",
+    "name": "Joughin_PIG_ERS",
+    "family": "joughin",
+    "start": "1995-10-21",
+    "end": "1996-04-25",
+    "y": 1995.8,
+    "cov": 0.72
+   },
+   {
+    "k": 7,
+    "src": "assets/chips/f007.webp",
+    "name": "MEaSUREs_ASE",
+    "family": "measures",
+    "start": "1996-01-01",
+    "end": "1996-12-31",
+    "y": 1996.0,
+    "cov": 0.85
+   },
+   {
+    "k": 10,
+    "src": "assets/chips/f010.webp",
+    "name": "Joughin_PIG_ERS",
+    "family": "joughin",
+    "start": "1999-11-20",
+    "end": "2000-03-04",
+    "y": 1999.88,
+    "cov": 0.59
+   },
+   {
+    "k": 13,
+    "src": "assets/chips/f013.webp",
+    "name": "MEaSUREs_annual",
+    "family": "measures",
+    "start": "2000-07-01",
+    "end": "2001-06-30",
+    "y": 2000.5,
+    "cov": 0.64
+   },
+   {
+    "k": 16,
+    "src": "assets/chips/f016.webp",
+    "name": "MEaSUREs_ASE",
+    "family": "measures",
+    "start": "2002-01-01",
+    "end": "2002-12-31",
+    "y": 2002.0,
+    "cov": 0.45
+   },
+   {
+    "k": 22,
+    "src": "assets/chips/f022.webp",
+    "name": "MEaSUREs_ASE",
+    "family": "measures",
+    "start": "2006-01-01",
+    "end": "2006-12-31",
+    "y": 2006.0,
+    "cov": 0.51
+   },
+   {
+    "k": 25,
+    "src": "assets/chips/f025.webp",
+    "name": "MEaSUREs_ASE",
+    "family": "measures",
+    "start": "2007-01-01",
+    "end": "2007-12-31",
+    "y": 2007.0,
+    "cov": 0.78
+   },
+   {
+    "k": 26,
+    "src": "assets/chips/f026.webp",
+    "name": "MEaSUREs_annual",
+    "family": "measures",
+    "start": "2007-07-01",
+    "end": "2008-06-30",
+    "y": 2007.5,
+    "cov": 0.73
+   },
+   {
+    "k": 27,
+    "src": "assets/chips/f027.webp",
+    "name": "MEaSUREs_multiyear",
+    "family": "measures",
+    "start": "2007-07-01",
+    "end": "2009-06-30",
+    "y": 2007.5,
+    "cov": 0.82
+   },
+   {
+    "k": 29,
+    "src": "assets/chips/f029.webp",
+    "name": "MEaSUREs_ASE",
+    "family": "measures",
+    "start": "2008-01-01",
+    "end": "2008-12-31",
+    "y": 2008.0,
+    "cov": 0.77
+   },
+   {
+    "k": 32,
+    "src": "assets/chips/f032.webp",
+    "name": "MEaSUREs_ASE",
+    "family": "measures",
+    "start": "2009-01-01",
+    "end": "2009-12-31",
+    "y": 2009.0,
+    "cov": 0.78
+   },
+   {
+    "k": 34,
+    "src": "assets/chips/f034.webp",
+    "name": "Joughin_TSX",
+    "family": "joughin",
+    "start": "2009-11-16",
+    "end": "2010-01-01",
+    "y": 2009.87,
+    "cov": 0.31
+   },
+   {
+    "k": 36,
+    "src": "assets/chips/f036.webp",
+    "name": "MEaSUREs_ASE",
+    "family": "measures",
+    "start": "2010-01-01",
+    "end": "2010-12-31",
+    "y": 2010.0,
+    "cov": 0.81
+   },
+   {
+    "k": 37,
+    "src": "assets/chips/f037.webp",
+    "name": "MEaSUREs_annual",
+    "family": "measures",
+    "start": "2010-07-01",
+    "end": "2011-06-30",
+    "y": 2010.5,
+    "cov": 0.76
+   },
+   {
+    "k": 40,
+    "src": "assets/chips/f040.webp",
+    "name": "MEaSUREs_ASE",
+    "family": "measures",
+    "start": "2011-01-01",
+    "end": "2011-12-31",
+    "y": 2011.0,
+    "cov": 0.62
+   },
+   {
+    "k": 42,
+    "src": "assets/chips/f042.webp",
+    "name": "Joughin_TSX",
+    "family": "joughin",
+    "start": "2011-10-21",
+    "end": "2011-12-08",
+    "y": 2011.8,
+    "cov": 0.4
+   },
+   {
+    "k": 46,
+    "src": "assets/chips/f046.webp",
+    "name": "MEaSUREs_annual",
+    "family": "measures",
+    "start": "2012-07-01",
+    "end": "2013-06-30",
+    "y": 2012.5,
+    "cov": 0.56
+   },
+   {
+    "k": 47,
+    "src": "assets/chips/f047.webp",
+    "name": "ITS_LIVE_annual",
+    "family": "its",
+    "start": "2013-01-01",
+    "end": "2013-12-31",
+    "y": 2013.0,
+    "cov": 0.87
+   },
+   {
+    "k": 49,
+    "src": "assets/chips/f049.webp",
+    "name": "Joughin_TSX",
+    "family": "joughin",
+    "start": "2013-11-20",
+    "end": "2014-03-12",
+    "y": 2013.88,
+    "cov": 0.43
+   },
+   {
+    "k": 51,
+    "src": "assets/chips/f051.webp",
+    "name": "MEaSUREs_annual",
+    "family": "measures",
+    "start": "2014-07-01",
+    "end": "2015-06-30",
+    "y": 2014.5,
+    "cov": 0.86
+   },
+   {
+    "k": 53,
+    "src": "assets/chips/f053.webp",
+    "name": "ENVEO_monthly",
+    "family": "esa",
+    "start": "2014-11-01",
+    "end": "2014-11-30",
+    "y": 2014.83,
+    "cov": 0.8
+   },
+   {
+    "k": 57,
+    "src": "assets/chips/f057.webp",
+    "name": "SID_annual",
+    "family": "sid",
+    "start": "2015-01-01",
+    "end": "2015-12-31",
+    "y": 2015.0,
+    "cov": 0.79
+   },
+   {
+    "k": 59,
+    "src": "assets/chips/f059.webp",
+    "name": "ENVEO_monthly",
+    "family": "esa",
+    "start": "2015-07-01",
+    "end": "2015-07-31",
+    "y": 2015.5,
+    "cov": 0.71
+   },
+   {
+    "k": 60,
+    "src": "assets/chips/f060.webp",
+    "name": "Joughin_Sentinel-1",
+    "family": "joughin",
+    "start": "2015-07-01",
+    "end": "2015-09-29",
+    "y": 2015.5,
+    "cov": 0.75
+   },
+   {
+    "k": 64,
+    "src": "assets/chips/f064.webp",
+    "name": "SID_annual",
+    "family": "sid",
+    "start": "2016-01-01",
+    "end": "2016-12-31",
+    "y": 2016.0,
+    "cov": 0.8
+   },
+   {
+    "k": 65,
+    "src": "assets/chips/f065.webp",
+    "name": "MEaSUREs_annual",
+    "family": "measures",
+    "start": "2016-07-01",
+    "end": "2017-06-30",
+    "y": 2016.5,
+    "cov": 0.84
+   },
+   {
+    "k": 70,
+    "src": "assets/chips/f070.webp",
+    "name": "SID_annual",
+    "family": "sid",
+    "start": "2017-01-01",
+    "end": "2017-12-31",
+    "y": 2017.0,
+    "cov": 0.8
+   },
+   {
+    "k": 72,
+    "src": "assets/chips/f072.webp",
+    "name": "MEaSUREs_annual",
+    "family": "measures",
+    "start": "2017-07-01",
+    "end": "2018-06-30",
+    "y": 2017.5,
+    "cov": 0.86
+   },
+   {
+    "k": 76,
+    "src": "assets/chips/f076.webp",
+    "name": "SID_annual",
+    "family": "sid",
+    "start": "2018-01-01",
+    "end": "2018-12-31",
+    "y": 2018.0,
+    "cov": 0.8
+   },
+   {
+    "k": 78,
+    "src": "assets/chips/f078.webp",
+    "name": "ENVEO_monthly",
+    "family": "esa",
+    "start": "2018-07-01",
+    "end": "2018-07-31",
+    "y": 2018.5,
+    "cov": 0.95
+   },
+   {
+    "k": 82,
+    "src": "assets/chips/f082.webp",
+    "name": "SID_annual",
+    "family": "sid",
+    "start": "2019-01-01",
+    "end": "2019-12-31",
+    "y": 2019.0,
+    "cov": 0.8
+   },
+   {
+    "k": 85,
+    "src": "assets/chips/f085.webp",
+    "name": "Joughin_Sentinel-1",
+    "family": "joughin",
+    "start": "2019-07-01",
+    "end": "2019-09-29",
+    "y": 2019.5,
+    "cov": 0.72
+   },
+   {
+    "k": 88,
+    "src": "assets/chips/f088.webp",
+    "name": "SID_annual",
+    "family": "sid",
+    "start": "2020-01-01",
+    "end": "2020-12-31",
+    "y": 2020.0,
+    "cov": 0.8
+   },
+   {
+    "k": 90,
+    "src": "assets/chips/f090.webp",
+    "name": "MEaSUREs_multiyear",
+    "family": "measures",
+    "start": "2020-07-01",
+    "end": "2022-06-30",
+    "y": 2020.5,
+    "cov": 1.0
+   },
+   {
+    "k": 94,
+    "src": "assets/chips/f094.webp",
+    "name": "SID_annual",
+    "family": "sid",
+    "start": "2021-01-01",
+    "end": "2021-12-31",
+    "y": 2021.0,
+    "cov": 0.8
+   },
+   {
+    "k": 96,
+    "src": "assets/chips/f096.webp",
+    "name": "ENVEO_monthly",
+    "family": "esa",
+    "start": "2021-07-01",
+    "end": "2021-07-31",
+    "y": 2021.5,
+    "cov": 0.95
+   },
+   {
+    "k": 97,
+    "src": "assets/chips/f097.webp",
+    "name": "MEaSUREs_annual",
+    "family": "measures",
+    "start": "2021-07-01",
+    "end": "2022-06-30",
+    "y": 2021.5,
+    "cov": 0.8
+   },
+   {
+    "k": 99,
+    "src": "assets/chips/f099.webp",
+    "name": "SID_annual",
+    "family": "sid",
+    "start": "2022-01-01",
+    "end": "2022-12-31",
+    "y": 2022.0,
+    "cov": 0.82
+   },
+   {
+    "k": 100,
+    "src": "assets/chips/f100.webp",
+    "name": "C3S_annual",
+    "family": "c3s",
+    "start": "2022-04-01",
+    "end": "2023-03-31",
+    "y": 2022.25,
+    "cov": 0.73
+   },
+   {
+    "k": 103,
+    "src": "assets/chips/f103.webp",
+    "name": "SID_annual",
+    "family": "sid",
+    "start": "2023-01-01",
+    "end": "2023-12-31",
+    "y": 2023.0,
+    "cov": 0.81
+   },
+   {
+    "k": 105,
+    "src": "assets/chips/f105.webp",
+    "name": "ITS_LIVE_annual",
+    "family": "its",
+    "start": "2024-01-01",
+    "end": "2024-12-31",
+    "y": 2024.0,
+    "cov": 0.89
+   },
+   {
+    "k": 106,
+    "src": "assets/chips/f106.webp",
+    "name": "SID_annual",
+    "family": "sid",
+    "start": "2024-01-01",
+    "end": "2024-12-31",
+    "y": 2024.0,
+    "cov": 0.81
+   }
+  ],
+  "old": [
+   {
+    "src": "assets/chips/Rosanova_PIG74.webp",
+    "name": "Rosanova_PIG74",
+    "family": "legacy",
+    "start": "1973-01-24",
+    "end": "1975-02-13",
+    "y": 1973.0,
+    "cov": 0.01
+   },
+   {
+    "src": "assets/chips/Scambos_PIG87.webp",
+    "name": "Scambos_PIG87",
+    "family": "legacy",
+    "start": "1986-12-21",
+    "end": "1988-12-18",
+    "y": 1986.0,
+    "cov": 0.14
+   }
+  ],
+  "point": [
+   -1593.468652189073,
+   -269.70957952557836
+  ]
+ },
+ "s2": {
+  "a": "assets/s2_a.webp",
+  "b": "assets/s2_b.webp",
+  "dateA": "2024-12-15",
+  "dateB": "2025-01-08",
+  "days": 24,
+  "px": 1200,
+  "corners": {
+   "tl": [
+    -1602.0098029600495,
+    -307.85132446081155
+   ],
+   "tr": [
+    -1603.8794699396176,
+    -296.1213549295225
+   ],
+   "bl": [
+    -1590.2815372088912,
+    -305.9804997155827
+   ]
+  },
+  "tracked_m": 329,
+  "tracked_my": 5010.0,
+  "dx_px": 29.899999618530273,
+  "dy_px": 13.699999809265137,
+  "shiver": {
+   "ITS_LIVE_annual2024-01-01": 4873,
+   "SID_annual2024-01-01": 4824,
+   "MEaSUREs_annual2024-07-01": 4987
+  }
+ },
+ "places": {
+  "pig": [
+   -1593.5,
+   -269.7
+  ],
+  "ase": [
+   -1536.5,
+   -383.1
+  ],
+  "getz": [
+   -1344.1,
+   -1012.8
+  ],
+  "george": [
+   -1867.3,
+   698.2
+  ],
+  "peninsula": [
+   -2388.7,
+   1262.1
+  ],
+  "totten": [
+   2269.7,
+   -1121.7
+  ],
+  "brunt": [
+   -686.5,
+   1439.3
+  ],
+  "saq": [
+   -309.7,
+   3790.4
+  ],
+  "wgr": [
+   -297.2,
+   3594.8
+  ],
+  "halley": [
+   -704.1,
+   1406.1
+  ]
+ },
+ "chunks": {
+  "timeseries": {
+   "chunk": [
+    2809,
+    64,
+    64
+   ],
+   "requests": 2,
+   "exist": 2,
+   "bytes": 9884159
+  },
+  "spatial": {
+   "chunk": [
+    1,
+    1024,
+    1024
+   ],
+   "requests": 2809,
+   "exist": 609,
+   "bytes": 613822572
+  },
+  "cubed": {
+   "chunk": [
+    300,
+    256,
+    256
+   ],
+   "requests": 10,
+   "exist": 9,
+   "bytes": 68979493
+  }
+ }
+}

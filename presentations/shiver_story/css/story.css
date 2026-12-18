@@ -1,0 +1,194 @@
+/* SHIVER scroll story. Polar night, with the ice speed colours as the only strong colour.
+   The same page renders the video (body.video). Layout: a fixed canvas behind one column of text. */
+
+:root {
+  color-scheme: dark;
+  --bg: #04070d;
+  --card: rgba(7, 12, 20, 0.9);
+  --line: rgba(255, 255, 255, 0.12);
+  --ink: #eef3f7;
+  --ink-2: #b9c6d2;
+  --muted: #7e8c99;
+  --hot: #ff7a3c;
+  --warm: #ffd166;
+  --cold: #6fb7ff;
+  --serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --col: min(460px, 38vw);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body {
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.58;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+a { color: #a9dcff; text-underline-offset: 2px; }
+a:focus-visible { outline: 2px solid var(--warm); outline-offset: 2px; }
+
+#stage { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: var(--bg); }
+#map { position: absolute; inset: 0; display: block; }
+#credit {
+  position: absolute;
+  right: 12px;
+  bottom: 6px;
+  font-size: 10.5px;
+  color: var(--muted);
+  max-width: 62%;
+  text-align: right;
+  pointer-events: none;
+}
+#caption, #brand, #endcard { display: none; }
+
+#loading {
+  position: fixed;
+  inset: auto 0 40px 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  z-index: 5;
+  transition: opacity 0.6s;
+}
+body.loaded #loading { opacity: 0; pointer-events: none; }
+
+/* ------------------------------------------------------------------ article */
+
+.hero {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 40px;
+  padding-left: max(32px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  max-width: calc(var(--col) + 120px);
+  background: radial-gradient(ellipse at 18% 50%, rgba(4, 7, 13, 0.82), rgba(4, 7, 13, 0) 72%);
+}
+.hero h1 {
+  font-family: var(--serif);
+  font-weight: 650;
+  font-size: clamp(64px, 10vw, 132px);
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  margin: 0 0 12px;
+}
+.subtitle {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(21px, 2.4vw, 30px);
+  line-height: 1.2;
+  color: var(--ink-2);
+  margin: 0 0 22px;
+  text-wrap: balance;
+}
+.hero .dek { font-size: clamp(17px, 1.6vw, 20px); line-height: 1.5; color: var(--ink-2); max-width: 40ch; margin: 0; }
+.scroll-hint { margin-top: 34px; color: var(--muted); font-size: 14px; }
+.byline { margin-top: 22px; color: var(--muted); font-size: 13.5px; max-width: 46ch; }
+
+#steps { position: relative; z-index: 1; }
+.step { width: var(--col); margin-left: 32px; padding-top: 2vh; }
+.card {
+  position: sticky;
+  top: 12vh;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 20px 22px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.card p { margin: 0 0 0.8em; }
+.card p:last-child { margin-bottom: 0; }
+.card .note { color: var(--ink-2); font-size: 15px; }
+.key { color: var(--warm); font-weight: 600; }
+.key.hot { color: var(--hot); }
+.key.cold { color: var(--cold); }
+
+.credits {
+  position: relative;
+  z-index: 3;
+  background: #070c14;
+  border-top: 1px solid var(--line);
+  margin-top: 30vh;
+  padding-block: 56px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.credits-inner { max-width: 760px; margin: 0 auto; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+.credits h2 { font-family: var(--serif); font-weight: 650; font-size: 28px; color: var(--ink); margin: 0 0 12px; }
+.credits h3 { font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); margin: 28px 0 8px; }
+.short-video { display: block; width: min(340px, 100%); max-width: 100%; aspect-ratio: 9 / 16; background: #000; border: 1px solid var(--line); border-radius: 6px; }
+.sources-head { margin-top: 44px !important; }
+.credits ul { padding-left: 18px; margin: 0; }
+.credits li { margin-bottom: 7px; }
+.credits .small { font-size: 13.5px; color: var(--muted); }
+
+/* ------------------------------------------------------------------ phones: the figure on top, text scrolling beneath it */
+
+body[data-layout="mobile"] #stage { height: 56vh; z-index: 2; border-bottom: 1px solid var(--line); }
+body[data-layout="mobile"] .hero {
+  min-height: auto;
+  padding-top: calc(56vh + 24px);
+  padding-bottom: 12vh;
+  background: none;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+}
+body[data-layout="mobile"] .step { width: auto; margin: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); }
+body[data-layout="mobile"] .card { font-size: 16px; padding: 16px 18px; top: calc(56vh + 10px); }
+body[data-layout="mobile"] #credit { max-width: 80%; font-size: 9.5px; }
+
+/* ------------------------------------------------------------------ video */
+
+body.video { overflow: hidden; }
+body.video .hero, body.video #steps, body.video .credits, body.video #loading { display: none; }
+body.video #stage { position: fixed; inset: 0; }
+body.video #credit { left: 20px; right: 20px; bottom: 10px; max-width: none; text-align: center; font-size: 10px; }
+body.video #caption {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  top: 72%;
+  bottom: 34px;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 30px;
+  line-height: 1.2;
+  text-wrap: balance;
+  color: var(--ink);
+}
+body.video #brand {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  top: 70%;
+  bottom: 40px;
+}
+body.video #brand h1 { font-family: var(--serif); font-weight: 650; font-size: 76px; line-height: 1; margin: 0 0 8px; }
+body.video #brand p { font-family: var(--serif); font-size: 25px; line-height: 1.2; color: var(--ink-2); margin: 0; }
+body.video #endcard {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: absolute;
+  inset: 0;
+  padding: 0 34px;
+  background: rgba(4, 7, 13, 0.82);
+}
+body.video #endcard h1 { font-family: var(--serif); font-weight: 650; font-size: 92px; line-height: 1; margin: 0 0 12px; }
+body.video #endcard .sub { font-family: var(--serif); font-size: 27px; line-height: 1.22; color: var(--ink-2); margin: 0 0 30px; }
+body.video #endcard .url { font-size: 22px; font-weight: 600; color: var(--warm); margin: 0 0 8px; word-break: break-word; }
+body.video #endcard .small { font-size: 15px; line-height: 1.45; color: var(--ink-2); margin: 22px 0 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  #loading { transition: none; }
+}

@@ -170,3 +170,10 @@ pictures/flask/from_kate/Skiing.MOV
 code/rcm/first_marimo_app.py
 /code/dumire_FAD
 /code/rcm/flask_wide_racmo2km.zarr
+
+# Node packages
+node_modules/
+# Rendered video frames for the SHIVER story (the mp4s are ignored above)
+/presentations/shiver_story/video/
+# Track the Flask site's build scripts (the Python "build/" rule above would skip them)
+!/code/flask_site/build/
